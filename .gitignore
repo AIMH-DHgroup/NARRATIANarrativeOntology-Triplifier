@@ -20,3 +20,9 @@ OWL/
 
 # macOS metadata
 .DS_Store
+
+# Local VS Code launch configuration
+.vscode/launch.json
+
+#other documents
+.classpath
