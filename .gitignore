@@ -1,0 +1,22 @@
+# ======================
+# Build / output folders
+# ======================
+target/
+bin/
+
+# Legacy / old libraries
+lib_old/
+
+# ======================
+# Logs & generated files
+# ======================
+*.log
+
+# ======================
+# OWL / ontology outputs
+# ======================
+Target_owl/
+OWL/
+
+# macOS metadata
+.DS_Store
