@@ -394,6 +394,7 @@ public class JsonToJava {
 
 	private static void readEntityMetadata(JsonObject source, Entity entity, JsonObject catalogue, Logger log) {
 		// Replace lists when an entity is reused by multiple propositions; do not accumulate duplicates.
+		entity.setWikidataTypeIds(readWikidataTypeIds(source.get("type"), log, entity.getURI()));
 		entity.setPartsOfSite(readWikidataReferences(source.get("partsOfSite"), true, catalogue, log, "partsOfSite"));
 		entity.setInscriptionTexts(readInscriptionTexts(source.get("inscriptionText"), log));
 		entity.setInscriptionDedicatedTo(readWikidataReferences(source.get("inscriptionDedicatedTo"), false,
@@ -426,6 +427,24 @@ public class JsonToJava {
 			entity.setExistenceStart(timeSpanEndpoint(span.getAsJsonObject(), "start"));
 			entity.setExistenceEnd(timeSpanEndpoint(span.getAsJsonObject(), "end"));
 		} else log.warn("timeSpan must be a string or object for " + entity.getURI());
+	}
+
+	private static ArrayList<String> readWikidataTypeIds(JsonElement value, Logger log, String entityURI) {
+		ArrayList<String> result = new ArrayList<String>();
+		if (value == null || value.isJsonNull()) return result;
+		if (!value.isJsonArray()) {
+			log.warn("Ignoring entity type IDs: expected an array for " + entityURI);
+			return result;
+		}
+		for (JsonElement entry : value.getAsJsonArray()) {
+			if (entry != null && entry.isJsonPrimitive() && entry.getAsJsonPrimitive().isString()
+					&& !entry.getAsString().trim().isEmpty()) {
+				result.add(entry.getAsString());
+			} else {
+				log.warn("Ignoring invalid entity type ID for " + entityURI);
+			}
+		}
+		return result;
 	}
 
 	private static ArrayList<String> readInscriptionTexts(JsonElement value, Logger log) {

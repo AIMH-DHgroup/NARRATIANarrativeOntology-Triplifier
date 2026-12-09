@@ -14,6 +14,7 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.List;
 
 import org.apache.jena.vocabulary.RDFS;
 import org.apache.log4j.Logger;
@@ -495,8 +496,13 @@ public class OWLOntologyPopulator {
 							log.warn("Missing entity for proposition: " + resourceID);
 							continue;
 						}
+						
+						//the class of the entity classified from the SMBVT classifier using the Wikidata SPARQL Query
 						String resourceType = proposition.getResourceType() == null
 								? wikiResource.getType() : proposition.getResourceType();
+						
+						//all the ID types of the entity taken from Wikidata
+						List<String> wikidataTypeIds = wikiResource.getWikidataTypeIds();
 
 						if (propositionNotes != null) {
 							addDataPropertyAssertion(model, propositionURI, Vocabulary.narra + Vocabulary.narraNames.has_note.toString(), 
@@ -614,6 +620,13 @@ public class OWLOntologyPopulator {
 							addObjectPropertyAssertion(model, object.getURI(), Vocabulary.narra+Vocabulary.narraNames.isEntityOf.toString(), eventURI, new String[]{null, null});
 							//System.out.println(eventURI);
 							//System.out.println(object.getURI());
+							
+							//Intangible CulturalHeritage entity
+							if (wikidataTypeIds.contains("Q58687420")) {
+								
+								addClassAssertion(model, object.getURI(),
+										Vocabulary.narra + Vocabulary.narraNames.Intangible_Heritage_Entity);
+							}
 						
 						}
 

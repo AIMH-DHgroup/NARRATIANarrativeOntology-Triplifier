@@ -39,11 +39,14 @@ public class Entity {
 	 private String existenceStart;
 	 private String existenceEnd;
 	 private String locatedIn;
+	 private java.util.List<String> wikidataTypeIds = new java.util.ArrayList<String>();
 	 private java.util.List<WikidataReference> partsOfSite = new java.util.ArrayList<WikidataReference>();
 	 private java.util.List<String> inscriptionTexts = new java.util.ArrayList<String>();
 	 private java.util.List<WikidataReference> inscriptionDedicatedTo = new java.util.ArrayList<WikidataReference>();
 	 private java.util.List<WikidataReference> inscriptionClients = new java.util.ArrayList<WikidataReference>();
 
+	 public java.util.List<String> getWikidataTypeIds() { return wikidataTypeIds; }
+	 public void setWikidataTypeIds(java.util.List<String> values) { wikidataTypeIds = values; }
 	 public java.util.List<WikidataReference> getPartsOfSite() { return partsOfSite; }
 	 public void setPartsOfSite(java.util.List<WikidataReference> values) { partsOfSite = values; }
 	 public java.util.List<String> getInscriptionTexts() { return inscriptionTexts; }
