@@ -32,6 +32,7 @@ import narra.triplifier.resource.DigitalObject;
 import narra.triplifier.resource.Event;
 import narra.triplifier.resource.Fragment;
 import narra.triplifier.resource.Narrative;
+import narra.triplifier.resource.NarrativeSource;
 import narra.triplifier.resource.PhysicalObject;
 import narra.triplifier.resource.Place;
 import narra.triplifier.resource.Proposition;
@@ -86,6 +87,7 @@ public class JsonToJava {
 		narrative.setId(narrativeID);
 		narrative.setName(narra.get("name").getAsString());
 		narrative.setAuthor(narra.get("author").getAsString());
+		narrative.setNarrativeSources(readNarrativeSources(narra.get("narrativeSources"), log));
 		
 		
 		// For each event entry...
@@ -519,6 +521,29 @@ public class JsonToJava {
 	private static String optionalString(JsonObject object, String key) {
 		JsonElement value = object.get(key);
 		return value != null && value.isJsonPrimitive() ? value.getAsString().trim() : "";
+	}
+
+	private static ArrayList<NarrativeSource> readNarrativeSources(JsonElement value, Logger log) {
+		ArrayList<NarrativeSource> sources = new ArrayList<NarrativeSource>();
+		if (value == null || value.isJsonNull()) return sources;
+		if (!value.isJsonArray()) {
+			log.warn("Ignoring narrativeSources: expected an array");
+			return sources;
+		}
+		for (JsonElement entry : value.getAsJsonArray()) {
+			if (entry == null || !entry.isJsonObject()) {
+				log.warn("Ignoring invalid narrativeSources entry: expected an object");
+				continue;
+			}
+			JsonObject source = entry.getAsJsonObject();
+			String path = optionalString(source, "path");
+			if (path.isEmpty()) {
+				log.warn("Ignoring narrativeSources entry without a path");
+				continue;
+			}
+			sources.add(new NarrativeSource(path, optionalString(source, "citation")));
+		}
+		return sources;
 	}
 
 	/** Accept legacy URLs and objects with url/title/type/mediaType, including mixed arrays. */

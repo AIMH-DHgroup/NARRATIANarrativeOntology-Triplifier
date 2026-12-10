@@ -19,8 +19,17 @@ public class Narrative {
 	
 	private ArrayList<Event> events;
 	private ArrayList<Fragment> fragments;
+	private ArrayList<NarrativeSource> narrativeSources = new ArrayList<NarrativeSource>();
 	
 	private HashMap<String, Entity> entities;
+
+	public ArrayList<NarrativeSource> getNarrativeSources() {
+		return narrativeSources;
+	}
+
+	public void setNarrativeSources(ArrayList<NarrativeSource> narrativeSources) {
+		this.narrativeSources = narrativeSources;
+	}
 
 	public HashMap<String, Entity> getEntities() {
 		return entities;

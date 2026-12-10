@@ -55,6 +55,7 @@ import narra.triplifier.resource.WikidataReference;
 import narra.triplifier.resource.DigitalObject;
 import narra.triplifier.resource.Event;
 import narra.triplifier.resource.Narrative;
+import narra.triplifier.resource.NarrativeSource;
 import narra.triplifier.resource.PhysicalObject;
 import narra.triplifier.resource.Place;
 import narra.triplifier.resource.Proposition;
@@ -191,6 +192,7 @@ public class OWLOntologyPopulator {
 			String resource_Narrative = Vocabulary.base + "narrative/" + narraID;
 			String resource_NarrativeType =  Vocabulary.narra + Vocabulary.narraNames.Narrative;
 			String resource_NarrativeCreationEvent = Vocabulary.base + "narrative/" + narraID + "/creation";
+			populateNarrativeSources(model, narrative, resource_Narrative);
 			populateEntityLocations(model, wikiResources);
 			populateNarratiaMetadata(model, narrative);
 			populateExistenceEvents(model, narrative, resource_Narrative);
@@ -1084,6 +1086,20 @@ public class OWLOntologyPopulator {
 								personURI, null);
 					}
 				}
+			}
+		}
+	}
+
+	private void populateNarrativeSources(OWLOntology model, Narrative narrative, String narrativeURI) throws Exception {
+		String sourceBaseURI = "https://narratia.isti.cnr.it/";
+		for (NarrativeSource source : narrative.getNarrativeSources()) {
+			String sourceURI = sourceBaseURI + source.getPath();
+			addClassAssertion(model, sourceURI, Vocabulary.narra + Vocabulary.narraNames.Provenance_Statement);
+			addObjectPropertyAssertion(model, sourceURI,
+					Vocabulary.narra + Vocabulary.narraNames.is_about_the_provenance_of,
+					narrativeURI, null);
+			if (!source.getCitation().isEmpty()) {
+				addDataPropertyAssertion(model, sourceURI, RDFS.label.toString(), source.getCitation(), null);
 			}
 		}
 	}
